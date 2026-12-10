@@ -1,12 +1,11 @@
 'use client';
 
-import { useEffect, useState, Suspense } from 'react';
+import { useEffect, useState, Suspense, use } from 'react';
 import { supabase } from '../../../utils/supabase';
-import { useParams } from 'next/navigation';
 import Link from 'next/link';
 
-function RecipeContent() {
-  const { id } = useParams();
+// 1. Компонент, который принимает id как обычный пропс и делает запрос
+function RecipeContent({ id }: { id: string }) {
   const [recipe, setRecipe] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
@@ -70,10 +69,17 @@ function RecipeContent() {
   );
 }
 
-export default function RecipePage() {
+// 2. Компонент страницы: принимает params из Next.js 16, разворачивает через use() и оборачивает в Suspense
+function PageContent({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params); // Официально рекомендуемый способ для Next.js 16
+
   return (
     <Suspense fallback={<p style={{textAlign: 'center', marginTop: '50px'}}>Загрузка рецепта...</p>}>
-      <RecipeContent />
+      <RecipeContent id={id} />
     </Suspense>
   );
+}
+
+export default function RecipePage({ params }: { params: Promise<{ id: string }> }) {
+  return <PageContent params={params} />;
 }
