@@ -2,13 +2,11 @@
 
 import { useEffect, useState, Suspense } from 'react';
 import { supabase } from '../../../utils/supabase';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams } from 'next/navigation';
 import Link from 'next/link';
 
-// Внутренний компонент, который использует useParams
 function RecipeContent() {
   const { id } = useParams();
-  const router = useRouter();
   const [recipe, setRecipe] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
@@ -34,24 +32,19 @@ function RecipeContent() {
   return (
     <div style={{ maxWidth: '800px', margin: '0 auto', padding: '40px 20px', background: '#fdf6ec', minHeight: '100vh' }}>
       <Link href="/" style={{ color: '#a83232', textDecoration: 'none', display: 'inline-block', marginBottom: '20px' }}>← Назад ко всем рецептам</Link>
-      
       <div style={{ background: 'white', borderRadius: '16px', overflow: 'hidden', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}>
         {recipe.image_url && (
           <img src={recipe.image_url} alt={recipe.title} style={{ width: '100%', height: '400px', objectFit: 'cover' }} />
         )}
-        
         <div style={{ padding: '40px' }}>
           <span style={{ background: '#a83232', color: 'white', padding: '6px 12px', borderRadius: '20px', fontSize: '12px', textTransform: 'uppercase', fontWeight: 'bold' }}>
             {recipe.category}
           </span>
-          
           <h1 style={{ fontSize: '2.5em', color: '#2f5d3a', margin: '20px 0 10px' }}>{recipe.title}</h1>
           <p style={{ color: '#8a7563', fontSize: '1.2em', fontStyle: 'italic', marginBottom: '20px' }}>{recipe.description}</p>
-          
           <div style={{ display: 'flex', gap: '20px', borderTop: '1px dashed #e8d9c3', borderBottom: '1px dashed #e8d9c3', padding: '15px 0', marginBottom: '30px', color: '#a83232', fontWeight: 'bold' }}>
             <span>⏱ Время: {recipe.cooking_time}</span>
           </div>
-
           <h2 style={{ fontSize: '1.5em', color: '#2f5d3a', marginBottom: '15px' }}>Ингредиенты</h2>
           <ul style={{ listStyle: 'none', padding: 0, marginBottom: '30px' }}>
             {recipe.ingredients?.map((ing: string, i: number) => (
@@ -60,7 +53,6 @@ function RecipeContent() {
               </li>
             ))}
           </ul>
-
           <h2 style={{ fontSize: '1.5em', color: '#2f5d3a', marginBottom: '15px' }}>Как готовить</h2>
           <ol style={{ padding: 0, listStyle: 'none' }}>
             {recipe.steps?.map((step: string, i: number) => (
@@ -78,7 +70,6 @@ function RecipeContent() {
   );
 }
 
-// Экспортируем страницу, обернутую в Suspense
 export default function RecipePage() {
   return (
     <Suspense fallback={<p style={{textAlign: 'center', marginTop: '50px'}}>Загрузка рецепта...</p>}>
