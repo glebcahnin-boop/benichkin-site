@@ -1,16 +1,21 @@
 'use client';
 
-export const dynamic = 'force-dynamic';
-import { useEffect, useState, Suspense, use } from 'react';
+import { useEffect, useState } from 'react';
 import { supabase } from '../../../utils/supabase';
 import Link from 'next/link';
+import { useParams } from 'next/navigation';
 
-// 1. Компонент, который принимает id как обычный пропс и делает запрос
-function RecipeContent({ id }: { id: string }) {
+// Этот компонент будет рендериться ТОЛЬКО в браузере пользователя
+function RecipeClient() {
+  const params = useParams();
+  const id = params?.id as string;
+  
   const [recipe, setRecipe] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (!id) return;
+
     const fetchRecipe = async () => {
       const { data, error } = await supabase
         .from('recipes')
@@ -70,17 +75,8 @@ function RecipeContent({ id }: { id: string }) {
   );
 }
 
-// 2. Компонент страницы: принимает params из Next.js 16, разворачивает через use() и оборачивает в Suspense
-function PageContent({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params); // Официально рекомендуемый способ для Next.js 16
-
-  return (
-    <Suspense fallback={<p style={{textAlign: 'center', marginTop: '50px'}}>Загрузка рецепта...</p>}>
-      <RecipeContent id={id} />
-    </Suspense>
-  );
-}
-
-export default function RecipePage({ params }: { params: Promise<{ id: string }> }) {
-  return <PageContent params={params} />;
+// Экспортируем страницу. Поскольку она помечена как 'use client',
+// Next.js не будет пытаться предварительно её отрисовать на сервере.
+export default function RecipePage() {
+  return <RecipeClient />;
 }
