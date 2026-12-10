@@ -1,12 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, Suspense } from 'react';
 import { supabase } from '../../../utils/supabase';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 
-// Этот компонент будет рендериться ТОЛЬКО в браузере пользователя
-function RecipeClient() {
+// 1. Этот компонент использует useParams() и находится ВНУТРИ Suspense
+function RecipeContent() {
   const params = useParams();
   const id = params?.id as string;
   
@@ -15,17 +15,13 @@ function RecipeClient() {
 
   useEffect(() => {
     if (!id) return;
-
     const fetchRecipe = async () => {
       const { data, error } = await supabase
         .from('recipes')
         .select('*')
         .eq('id', id)
         .single();
-      
-      if (!error && data) {
-        setRecipe(data);
-      }
+      if (!error && data) setRecipe(data);
       setLoading(false);
     };
     fetchRecipe();
@@ -42,9 +38,7 @@ function RecipeClient() {
           <img src={recipe.image_url} alt={recipe.title} style={{ width: '100%', height: '400px', objectFit: 'cover' }} />
         )}
         <div style={{ padding: '40px' }}>
-          <span style={{ background: '#a83232', color: 'white', padding: '6px 12px', borderRadius: '20px', fontSize: '12px', textTransform: 'uppercase', fontWeight: 'bold' }}>
-            {recipe.category}
-          </span>
+          <span style={{ background: '#a83232', color: 'white', padding: '6px 12px', borderRadius: '20px', fontSize: '12px', textTransform: 'uppercase', fontWeight: 'bold' }}>{recipe.category}</span>
           <h1 style={{ fontSize: '2.5em', color: '#2f5d3a', margin: '20px 0 10px' }}>{recipe.title}</h1>
           <p style={{ color: '#8a7563', fontSize: '1.2em', fontStyle: 'italic', marginBottom: '20px' }}>{recipe.description}</p>
           <div style={{ display: 'flex', gap: '20px', borderTop: '1px dashed #e8d9c3', borderBottom: '1px dashed #e8d9c3', padding: '15px 0', marginBottom: '30px', color: '#a83232', fontWeight: 'bold' }}>
@@ -62,9 +56,7 @@ function RecipeClient() {
           <ol style={{ padding: 0, listStyle: 'none' }}>
             {recipe.steps?.map((step: string, i: number) => (
               <li key={i} style={{ display: 'flex', gap: '15px', marginBottom: '20px', alignItems: 'flex-start' }}>
-                <span style={{ background: '#2f5d3a', color: 'white', width: '30px', height: '30px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, fontWeight: 'bold' }}>
-                  {i + 1}
-                </span>
+                <span style={{ background: '#2f5d3a', color: 'white', width: '30px', height: '30px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, fontWeight: 'bold' }}>{i + 1}</span>
                 <p style={{ margin: 0, paddingTop: '5px', fontSize: '1.1em', lineHeight: '1.5' }}>{step}</p>
               </li>
             ))}
@@ -75,8 +67,11 @@ function RecipeClient() {
   );
 }
 
-// Экспортируем страницу. Поскольку она помечена как 'use client',
-// Next.js не будет пытаться предварительно её отрисовать на сервере.
+// 2. Экспортируем страницу, оборачивая дочерний компонент в Suspense
 export default function RecipePage() {
-  return <RecipeClient />;
+  return (
+    <Suspense fallback={<p style={{textAlign: 'center', marginTop: '50px'}}>Загрузка рецепта...</p>}>
+      <RecipeContent />
+    </Suspense>
+  );
 }
