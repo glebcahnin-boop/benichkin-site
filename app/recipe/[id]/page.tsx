@@ -1,11 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, Suspense } from 'react';
 import { supabase } from '../../../utils/supabase';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 
-export default function RecipePage() {
+// Внутренний компонент, который использует useParams
+function RecipeContent() {
   const { id } = useParams();
   const router = useRouter();
   const [recipe, setRecipe] = useState<any>(null);
@@ -74,5 +75,14 @@ export default function RecipePage() {
         </div>
       </div>
     </div>
+  );
+}
+
+// Экспортируем страницу, обернутую в Suspense
+export default function RecipePage() {
+  return (
+    <Suspense fallback={<p style={{textAlign: 'center', marginTop: '50px'}}>Загрузка рецепта...</p>}>
+      <RecipeContent />
+    </Suspense>
   );
 }
