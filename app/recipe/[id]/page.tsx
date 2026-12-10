@@ -1,5 +1,6 @@
 'use client';
 
+export const dynamic = 'force-dynamic';
 import { useEffect, useState, Suspense, use } from 'react';
 import { supabase } from '../../../utils/supabase';
 import Link from 'next/link';
